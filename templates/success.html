@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="card shadow p-4 text-center">
+
+        <h2 class="text-success mb-3">✅ Order Confirmed!</h2>
+
+        <p class="mb-1">Order ID: <strong>#{{ order.id }}</strong></p>
+        <p class="mb-1">Name: {{ order.customer_name }}</p>
+        <p class="mb-1">Phone: {{ order.phone }}</p>
+
+        <h4 class="mt-3">Total Paid: Rs {{ order.total_price }}</h4>
+
+        <p class="text-muted mt-2">
+            📞 We will call you shortly to confirm your order
+        </p>
+
+        <hr>
+
+        <a href="https://wa.me/9779763652302?text=Hi, I placed an order (ID: {{ order.id }}) for Rs {{ order.total_price }}. Please confirm." 
+           class="btn btn-success w-100 mb-2" target="_blank">
+            📱 Confirm on WhatsApp
+        </a>
+
+        <a href="/" class="btn btn-primary w-100">
+            Continue Shopping
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

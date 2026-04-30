@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<div class="row bg-white p-4 shadow-sm rounded">
+
+    <!-- PRODUCT IMAGE -->
+    <div class="col-md-5">
+
+    <!-- MAIN IMAGE -->
+    <div class="text-center mb-3">
+        <img id="mainImage"
+             src="{% if product.image %}{{ product.image.url }}{% endif %}"
+             class="img-fluid"
+             style="max-height:350px; object-fit:contain;">
+    </div>
+
+    <!-- THUMBNAILS -->
+    <div class="d-flex gap-2 flex-wrap justify-content-center">
+
+        <!-- MAIN IMAGE THUMB -->
+        {% if product.image %}
+        <img src="{{ product.image.url }}"
+             onclick="changeImage(this)"
+             style="width:60px; height:60px; object-fit:cover; cursor:pointer; border:1px solid #ddd;">
+        {% endif %}
+
+        <!-- EXTRA IMAGES -->
+        {% for img in product.images.all %}
+        <img src="{{ img.image.url }}"
+             onclick="changeImage(this)"
+             style="width:60px; height:60px; object-fit:cover; cursor:pointer; border:1px solid #ddd;">
+        {% endfor %}
+
+    </div>
+
+</div>
+
+    <!-- PRODUCT DETAILS -->
+    <div class="col-md-7">
+
+        <h3 class="mb-2">{{ product.name }}</h3>
+
+        <!-- RATING -->
+        <p style="color:#f39c12; font-size:18px;">
+            ★★★★☆ (4.5)
+        </p>
+
+        <!-- DESCRIPTION -->
+        <p style="font-size:14px; color:#555;">
+            {{ product.description }}
+        </p>
+
+        <!-- PRICE -->
+        <h4 style="color:#e67e22; font-weight:bold;">
+            Rs {{ product.price }}
+        </h4>
+
+        <p style="color:gray; text-decoration:line-through;">
+            Rs {{ product.price|add:200 }}
+        </p>
+
+        <!-- INFO -->
+        <p class="text-success fw-bold mb-1">✔ In Stock</p>
+        <p class="mb-1">🚚 Delivery: 1–2 days inside Kathmandu</p>
+        <p class="mb-1">💰 Cash on Delivery Available</p>
+        <p class="mb-1">🔁 Easy Replacement</p>
+
+        <p class="text-danger fw-bold mt-2">🔥 Only few items left!</p>
+
+        <!-- QUANTITY -->
+        <div class="mt-3">
+            <label><strong>Quantity:</strong></label>
+
+            <div class="d-flex align-items-center mb-3" style="gap:10px;">
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="decreaseQty()">-</button>
+
+                <input type="text" id="qty" value="1"
+                       class="form-control text-center"
+                       style="width:60px;" readonly>
+
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="increaseQty()">+</button>
+            </div>
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="d-grid gap-2">
+
+            <!-- ADD TO CART -->
+            <form onsubmit="addToCart(event, {{ product.id }})">
+                <input type="hidden" id="qty-hidden" value="1">
+
+                <button type="submit" class="btn btn-warning w-100">
+                    Add to Cart
+                </button>
+            </form>
+
+            <!-- BUY NOW -->
+            <a href="{% url 'buy_now' product.id %}" class="btn btn-success w-100">
+                Buy Now
+            </a>
+
+            <!-- WHATSAPP -->
+            <a href="https://wa.me/9779763652302?text=Hi, I want to order {{ product.name }} (Rs {{ product.price }})."
+               class="btn btn-outline-success w-100"
+               target="_blank">
+                📱 Order via WhatsApp
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- EXTRA SECTION -->
+<div class="mt-4">
+
+    <h5>Why Buy This?</h5>
+
+    <ul>
+        <li>✔ Fast charging supported</li>
+        <li>✔ Durable build quality</li>
+        <li>✔ Tested product</li>
+        <li>✔ Value for money</li>
+    </ul>
+
+</div>
+
+<hr>
+
+<!-- REVIEWS -->
+<h4>Customer Reviews</h4>
+
+<div class="mt-3">
+
+    <div class="border p-3 rounded bg-light mb-3">
+        <strong>Ramesh K.</strong> ⭐⭐⭐⭐⭐  
+        <p>Very good quality. Fast charging works perfectly.</p>
+    </div>
+
+    <div class="border p-3 rounded bg-light mb-3">
+        <strong>Sita M.</strong> ⭐⭐⭐⭐
+        <p>Worth the price. Delivery was quick.</p>
+    </div>
+
+    <div class="border p-3 rounded bg-light mb-3">
+        <strong>Arjun P.</strong> ⭐⭐⭐⭐⭐  
+        <p>Using for 2 weeks, no issues. Recommended.</p>
+    </div>
+
+</div>
+
+</div>
+
+<!-- SCRIPT -->
+<script>
+function increaseQty() {
+    let qty = document.getElementById('qty');
+    let hidden = document.getElementById('qty-hidden');
+
+    let value = parseInt(qty.value);
+
+    if (value < 5) {
+        qty.value = value + 1;
+        hidden.value = qty.value;
+    }
+}
+
+function decreaseQty() {
+    let qty = document.getElementById('qty');
+    let hidden = document.getElementById('qty-hidden');
+
+    let value = parseInt(qty.value);
+
+    if (value > 1) {
+        qty.value = value - 1;
+        hidden.value = qty.value;
+    }
+}
+</script>
+<script>
+function changeImage(element) {
+    document.getElementById("mainImage").src = element.src;
+}
+</script>
+<script>
+function addToCart(event, productId) {
+    event.preventDefault();
+
+    let qty = document.getElementById("qty-hidden").value;
+
+    fetch(`/add/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: `quantity=${qty}`
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        // update cart count
+        let cartCount = document.getElementById("cart-count");
+        if (cartCount) {
+            cartCount.innerText = data.cart_count;
+        }
+
+        // toast
+        if (typeof showToast === "function") {
+            showToast();
+        }
+    });
+}
+
+
+// CSRF helper
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+
+{% endblock %}

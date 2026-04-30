@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- HERO -->
+    <div class="bg-white p-4 shadow-sm text-center mb-8 rounded">
+        <h2>⚡ Best Tech Accessories at Affordable Prices</h2>
+        <p>Chargers, Cables, Earphones & More</p>
+        <a href="#products" class="btn btn-warning">Shop Now</a>
+    </div>
+
+    {% if request.GET.q %}
+    <p>Showing results for "<strong>{{ request.GET.q }}</strong>"</p>
+{% endif %}
+    <!-- PRODUCTS -->
+    <h4 id="products" class="mb-3">🔥 Popular Products</h4>
+
+    <div class="row">
+
+        {% for p in products %}
+
+        <div class="col-6 col-md-3 mb-4">
+
+    <div class="card h-100 border-0 shadow-sm rounded-3">
+
+        <!-- CLICKABLE AREA -->
+        <a href="{% url 'product' p.id %}" style="text-decoration:none; color:black;">
+
+            <div style="position:relative; padding:10px;">
+                {% if p.image %}
+                <img src="{{ p.image.url }}" 
+                     style="width:100%; height:160px; object-fit:contain;">
+                {% else %}
+                <img src="https://via.placeholder.com/300x200" 
+                     style="width:100%; height:160px;">
+                {% endif %}
+
+                <span class="badge bg-danger"
+                      style="position:absolute; top:10px; left:10px; font-size:10px;">
+                    SALE
+                </span>
+            </div>
+
+            <div class="card-body pt-0 pb-2 px-2">
+
+                <h6 style="font-size:14px; height:38px; overflow:hidden;">
+                    {{ p.name|truncatechars:35 }}
+                </h6>
+
+                <p class="mb-1" style="color:#e67e22; font-weight:bold;">
+                    Rs. {{ p.price }}
+                </p>
+
+                <small style="text-decoration: line-through; color:gray; font-size:12px;">
+                    Rs {{ p.price|add:200 }}
+                </small>
+
+            </div>
+
+        </a>
+
+        <!-- BUTTONS -->
+        <div class="px-2 pb-2 d-grid gap-2">
+
+            <!-- ADD TO CART -->
+            <button onclick="event.stopPropagation(); addToCart({{ p.id }})"
+                    class="btn btn-dark btn-sm w-100">
+                Add to Cart
+            </button>
+
+            <!-- BUY NOW -->
+            <a href="{% url 'buy_now' p.id %}"
+               class="btn btn-warning btn-sm w-100"
+               onclick="event.stopPropagation();">
+                Buy Now
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- NO RESULTS -->
+    {% if not products %}
+    <div class="text-center mt-4">
+        <h5>No products found 😢</h5>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- ADD TO CART SCRIPT -->
+<script>
+function addToCart(productId) {
+    fetch(`/add/${productId}/`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        // show toast
+        if (typeof showToast === "function") {
+            showToast();
+        }
+
+        // update cart count
+        let cartCount = document.getElementById("cart-count");
+
+        if (cartCount) {
+            cartCount.innerText = parseInt(cartCount.innerText) + 1;
+        }
+    });
+}
+</script>
+
+{% endblock %}

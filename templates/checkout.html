@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row">
+
+    <div class="col-md-7">
+        <div class="card p-4 shadow-sm">
+
+            <h4>🚚 Delivery Details</h4>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <input type="text" name="name" placeholder="Full Name" class="form-control mb-2" required>
+                <input type="text" name="phone" placeholder="Phone Number" class="form-control mb-2" required>
+                <textarea name="address" placeholder="Full Address" class="form-control mb-2" required></textarea>
+
+                <button type="submit" class="btn btn-success w-100">
+                    Place Order
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card p-3 shadow-sm">
+
+            <h5>Order Summary</h5>
+            <hr>
+
+            {% for item in cart_items %}
+            <div class="d-flex justify-content-between">
+                <span title="{{ item.product.name }}">
+                    {{ item.product.name|truncatechars:25 }}
+                </span> × {{ item.quantity }}
+                <span>Rs {{ item.total }}</span>
+            </div>
+            {% endfor %}
+
+            <hr>
+
+            <div class="mt-3">
+
+    <p>Subtotal: Rs {{ total }}</p>
+
+    <p>Delivery Fee: Rs {{ delivery_fee }}</p>
+
+    <hr>
+
+    <h5><strong>Total: Rs {{ grand_total }}</strong></h5>
+
+</div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

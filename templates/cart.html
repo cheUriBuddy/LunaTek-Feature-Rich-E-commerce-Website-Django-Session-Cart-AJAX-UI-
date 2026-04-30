@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h3 class="mb-3">🛒 Your Cart</h3>
+
+{% if cart_items %}
+
+<div class="row">
+
+    <!-- LEFT: ITEMS -->
+    <div class="col-md-8">
+
+        {% for item in cart_items %}
+
+        <div class="card mb-3 p-2 shadow-sm" id="item-{{ item.product.id }}">
+
+            <div class="row g-2 align-items-center">
+
+                <!-- IMAGE -->
+                <div class="col-3">
+                    <a href="{% url 'product' item.product.id %}">
+                        <img src="{{ item.product.image.url }}" class="img-fluid rounded">
+                    </a>
+                </div>
+
+                <!-- DETAILS -->
+                <div class="col-6">
+
+                    <a href="{% url 'product' item.product.id %}" class="text-decoration-none text-dark">
+                        <h6 class="mb-1">{{ item.product.name }}</h6>
+                    </a>
+
+                    <p class="text-muted mb-1">Rs {{ item.product.price }}</p>
+
+                    <!-- QUANTITY -->
+                    <div class="d-flex align-items-center">
+
+                        <button onclick="updateQty({{ item.product.id }}, 'decrease')" 
+                                class="btn btn-sm btn-outline-dark">-</button>
+
+                        <span class="mx-2" id="qty-{{ item.product.id }}">
+                            {{ item.quantity }}
+                        </span>
+
+                        <button onclick="updateQty({{ item.product.id }}, 'increase')" 
+                                class="btn btn-sm btn-outline-dark">+</button>
+
+                    </div>
+
+                </div>
+
+                <!-- RIGHT SIDE -->
+                <div class="col-3 text-end">
+
+                    <p class="fw-bold" id="total-{{ item.product.id }}">
+                        Rs {{ item.total }}
+                    </p>
+
+                    <button onclick="removeItem({{ item.product.id }})"
+        class="text-danger small border-0 bg-transparent">
+    Remove
+</button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- RIGHT: SUMMARY -->
+    <div class="col-md-4">
+
+        <div class="card p-3 shadow-sm">
+
+            <h5>Order Summary</h5>
+
+            <hr>
+
+            <p>Total: <strong id="cart-total">Rs {{ total }}</strong></p>
+
+            <p class="text-success">✔ Cash on Delivery Available</p>
+            <p>🚚 Delivery Charge: Rs 50</p>
+
+            <hr>
+
+            <h5>Grand Total: Rs <span id="grand-total">{{ total|add:50 }}</span></h5>
+
+            <a href="{% url 'checkout' %}" class="btn btn-success w-100 mt-2">
+                Proceed to Checkout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="text-center mt-5">
+    <h4>Your cart is empty 😢</h4>
+    <a href="{% url 'shop' %}" class="btn btn-primary mt-3">Continue Shopping</a>
+</div>
+
+{% endif %}
+
+
+<!-- 🔥 AJAX SCRIPT -->
+<script>
+function updateQty(productId, action) {
+    fetch(`/${action}/${productId}/`)
+    .then(res => res.json())
+    .then(data => {
+
+        // 🔥 update quantity
+        let qtyEl = document.getElementById(`qty-${productId}`);
+        if (qtyEl) {
+            if (data.quantity > 0) {
+                qtyEl.innerText = data.quantity;
+            } else {
+                location.reload(); // remove item case
+            }
+        }
+
+        // 🔥 update item total
+        let totalEl = document.getElementById(`total-${productId}`);
+        if (totalEl) {
+            totalEl.innerText = "Rs " + data.item_total;
+        }
+
+        // 🔥 update cart total
+        let cartTotal = document.getElementById("cart-total");
+        if (cartTotal) {
+            cartTotal.innerText = "Rs " + data.cart_total;
+        }
+
+        // 🔥 update grand total
+        let grandTotal = document.getElementById("grand-total");
+        if (grandTotal) {
+            grandTotal.innerText = data.cart_total + 50;
+        }
+
+        // 🔥 update navbar cart count
+        let cartCount = document.getElementById("cart-count");
+        if (cartCount) {
+            cartCount.innerText = data.cart_count;
+        }
+
+    });
+}
+</script>
+<script>
+function removeItem(productId) {
+    fetch(`/remove/${productId}/`)
+    .then(res => res.json())
+    .then(data => {
+
+        // 🔥 remove item card
+        let card = document.getElementById(`item-${productId}`);
+        if (card) {
+            card.remove();
+        }
+
+        // 🔥 update totals
+        let cartTotal = document.getElementById("cart-total");
+        if (cartTotal) {
+            cartTotal.innerText = "Rs " + data.cart_total;
+        }
+
+        let grandTotal = document.getElementById("grand-total");
+        if (grandTotal) {
+            grandTotal.innerText = data.cart_total + 50;
+        }
+
+        // 🔥 update navbar count
+        let cartCount = document.getElementById("cart-count");
+        if (cartCount) {
+            cartCount.innerText = data.cart_count;
+        }
+
+        // 🔥 if cart empty → reload (simple fallback)
+        if (data.cart_count === 0) {
+            location.reload();
+        }
+
+    });
+}
+</script>
+
+{% endblock %}
